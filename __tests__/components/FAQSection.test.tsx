@@ -319,8 +319,8 @@ describe('FAQSection', () => {
       const callButton = screen.getByText('Call Us Now');
       const messageButton = screen.getByText('Send Message');
 
-      expect(callButton.closest('a')).toHaveAttribute('href', 'tel:+1234567890');
-      expect(messageButton.closest('a')).toHaveAttribute('href', '/contact');
+      expect(callButton.closest('a')).toHaveAttribute('href', 'tel:+18016914065');
+      expect(messageButton.closest('a')).toHaveAttribute('href', '/booking/');
     });
   });
 
@@ -328,11 +328,11 @@ describe('FAQSection', () => {
     it('has proper heading structure', () => {
       render(<FAQSection faqs={mockFAQs} />);
 
-      const mainHeading = screen.getByRole('heading', { level: 2 });
-      expect(mainHeading).toHaveTextContent('Frequently Asked Questions');
+      const mainHeading = screen.getByRole('heading', { level: 2, name: 'Frequently Asked Questions' });
+      expect(mainHeading).toBeInTheDocument();
 
-      const subHeading = screen.getByRole('heading', { level: 3 });
-      expect(subHeading).toHaveTextContent('Still Have Questions?');
+      const subHeading = screen.getByRole('heading', { level: 3, name: 'Still Have Questions?' });
+      expect(subHeading).toBeInTheDocument();
     });
 
     it('has proper ARIA attributes for accordion', () => {
@@ -347,7 +347,7 @@ describe('FAQSection', () => {
     it('updates aria-expanded when accordion items are toggled', () => {
       render(<FAQSection faqs={mockFAQs} />);
 
-      const questionButton = screen.getByText('How do I get a quote?');
+      const questionButton = screen.getByRole('button', { name: /How do I get a quote\?/i });
 
       // Initially collapsed
       expect(questionButton).toHaveAttribute('aria-expanded', 'false');
