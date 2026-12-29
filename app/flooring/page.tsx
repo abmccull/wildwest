@@ -247,7 +247,7 @@ const jsonLd = {
 
 export default function FlooringPage() {
   return (
-    <main className="min-h-screen">
+    <div className="min-h-screen">
       {/* JSON-LD Structured Data */}
       <script
         type="application/ld+json"
@@ -386,6 +386,6 @@ export default function FlooringPage() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

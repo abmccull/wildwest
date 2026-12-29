@@ -11,7 +11,7 @@ interface WhatsAppButtonProps {
   showText?: boolean;
 }
 
-const DEFAULT_PHONE_NUMBER = '+1234567890'; // Replace with actual Wild West Construction WhatsApp number
+const DEFAULT_PHONE_NUMBER = '+18016914065';
 const DEFAULT_MESSAGE =
   'Hi! I found your construction services online and would like to learn more about your work.';
 
@@ -44,8 +44,9 @@ export const WhatsAppButton: React.FC<WhatsAppButtonProps> = ({
     const encodedMessage = encodeURIComponent(message);
     const whatsappUrl = `https://wa.me/${phoneNumber.replace(/[^\d]/g, '')}?text=${encodedMessage}`;
 
+    window.open(whatsappUrl, '_blank');
+
     try {
-      // Track click in analytics
       await analyticsService.trackCustomEvent('whatsapp_clicked', {
         phone_number: phoneNumber,
         message_length: message.length,
@@ -53,7 +54,6 @@ export const WhatsAppButton: React.FC<WhatsAppButtonProps> = ({
         has_consent: hasInteracted,
       });
 
-      // Track via API for more detailed analytics
       const utmParams: Record<string, string> = {};
       if (typeof window !== 'undefined') {
         const urlParams = new URLSearchParams(window.location.search);
@@ -74,13 +74,8 @@ export const WhatsAppButton: React.FC<WhatsAppButtonProps> = ({
           consent: true,
         }),
       }).catch(console.error);
-
-      // Open WhatsApp
-      window.open(whatsappUrl, '_blank');
     } catch (error) {
       console.error('Error tracking WhatsApp click:', error);
-      // Still open WhatsApp even if tracking fails
-      window.open(whatsappUrl, '_blank');
     }
   };
 

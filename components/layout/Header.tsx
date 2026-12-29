@@ -22,7 +22,19 @@ const Header: React.FC = () => {
           </div>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-6">
+          <nav className="hidden md:flex items-center space-x-6" aria-label="Primary">
+            <Link href="/flooring/" className="text-text-dark hover:text-primary font-medium">
+              Flooring
+            </Link>
+            <Link href="/demolition/" className="text-text-dark hover:text-primary font-medium">
+              Demolition
+            </Link>
+            <Link href="/junk-removal/" className="text-text-dark hover:text-primary font-medium">
+              Junk Removal
+            </Link>
+            <Link href="/service-areas/" className="text-text-dark hover:text-primary font-medium">
+              Service Areas
+            </Link>
             {/* Phone Number */}
             <a
               href="tel:+18016914065"
@@ -75,7 +87,7 @@ const Header: React.FC = () => {
             >
               Book Now
             </Link>
-          </div>
+          </nav>
 
           {/* Mobile Menu Button */}
           <div className="md:hidden">
@@ -161,6 +173,31 @@ const Header: React.FC = () => {
               </svg>
               Chat on WhatsApp
             </a>
+
+            <Link
+              href="/flooring/"
+              className="block px-3 py-2 rounded-md text-text-dark hover:text-primary hover:bg-gray-50"
+            >
+              Flooring
+            </Link>
+            <Link
+              href="/demolition/"
+              className="block px-3 py-2 rounded-md text-text-dark hover:text-primary hover:bg-gray-50"
+            >
+              Demolition
+            </Link>
+            <Link
+              href="/junk-removal/"
+              className="block px-3 py-2 rounded-md text-text-dark hover:text-primary hover:bg-gray-50"
+            >
+              Junk Removal
+            </Link>
+            <Link
+              href="/service-areas/"
+              className="block px-3 py-2 rounded-md text-text-dark hover:text-primary hover:bg-gray-50"
+            >
+              Service Areas
+            </Link>
 
             {/* Mobile Book Now */}
             <Link

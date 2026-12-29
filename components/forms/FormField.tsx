@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useId } from 'react';
 
 export interface FormFieldProps {
   label: string;
@@ -19,7 +19,8 @@ export const FormField: React.FC<FormFieldProps> = ({
   className = '',
   helpText,
 }) => {
-  const fieldId = htmlFor || `field_${Date.now()}_${Math.random()}`;
+  const generatedId = useId();
+  const fieldId = htmlFor || generatedId;
   const errorId = `${fieldId}_error`;
   const helpId = `${fieldId}_help`;
 

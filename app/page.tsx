@@ -89,7 +89,7 @@ export default function Home() {
   const cities = getAllCities();
 
   return (
-    <main className="min-h-screen">
+    <div className="min-h-screen">
       {/* Hero Section - Critical above-the-fold content */}
       <section className="critical-hero">
         <div className="container-custom w-full">
@@ -394,6 +394,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

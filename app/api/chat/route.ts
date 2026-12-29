@@ -125,7 +125,7 @@ export const POST = withApiMiddleware(
         if (!message.role || !message.content) {
           throw new ValidationError('Each message must have role and content');
         }
-        if (!['user', 'assistant', 'system'].includes(message.role)) {
+        if (!['user', 'assistant'].includes(message.role)) {
           throw new ValidationError('Invalid message role');
         }
       }

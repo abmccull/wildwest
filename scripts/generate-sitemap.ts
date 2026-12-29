@@ -214,12 +214,12 @@ class SitemapGenerator {
 
       if (error) {
         console.error('Error fetching pages from database:', error);
-        return entries;
+        throw error;
       }
 
       if (!pages || pages.length === 0) {
         console.log('No published pages found in database');
-        return entries;
+        throw new Error('No published pages found in database');
       }
 
       // Process each service page from database

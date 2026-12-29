@@ -163,16 +163,40 @@ export const getTomorrowDate = (): string => {
   return formatDateForInput(tomorrow);
 };
 
-// Generate time slots (business hours: 8 AM - 6 PM)
+// Generate time slots (business hours: 8 AM - 6 PM). Last start time is 5:30 PM.
 export const generateTimeSlots = (): string[] => {
   const slots: string[] = [];
-  for (let hour = 8; hour <= 18; hour++) {
+  for (let hour = 8; hour < 18; hour++) {
     for (let minute = 0; minute < 60; minute += 30) {
       const timeString = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
       slots.push(timeString);
     }
   }
   return slots;
+};
+
+// Convert a booking UI slot such as "8:00 AM - 10:00 AM" into HH:MM.
+export const parseBookingTimeSlot = (slot: string | undefined | null): string => {
+  if (!slot) {
+    return '08:00';
+  }
+
+  const match = slot.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+  if (!match) {
+    return '08:00';
+  }
+
+  let hour = parseInt(match[1], 10);
+  const minute = match[2];
+  const meridiem = match[3]?.toUpperCase();
+
+  if (meridiem === 'PM' && hour < 12) {
+    hour += 12;
+  } else if (meridiem === 'AM' && hour === 12) {
+    hour = 0;
+  }
+
+  return `${hour.toString().padStart(2, '0')}:${minute}`;
 };
 
 // Format time for display (12-hour format)

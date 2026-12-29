@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
+import { parseBookingTimeSlot } from '@/lib/form-utils';
 
 interface FormData {
   name: string;
@@ -76,16 +77,40 @@ export default function BookingPage() {
     setError(null);
 
     try {
+      const leadResponse = await fetch('/api/leads', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          mobile: formData.phone,
+          address: formData.address,
+          city: formData.city,
+          service_type: formData.service,
+          preferred_date: formData.preferredDate,
+          preferred_time: parseBookingTimeSlot(formData.preferredTime),
+          details: formData.message,
+          page_path: '/booking/',
+        }),
+      });
+
+      const leadPayload = await leadResponse.json();
+      if (!leadResponse.ok) {
+        throw new Error(leadPayload.error || 'Failed to submit contact details');
+      }
+
       const response = await fetch('/api/bookings', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          ...formData,
-          source: 'booking-page',
-          utmSource: 'direct',
-          utmMedium: 'website',
+          lead_id: leadPayload.data?.leadId,
+          slot_date: formData.preferredDate,
+          slot_time: parseBookingTimeSlot(formData.preferredTime),
+          status: 'pending',
         }),
       });
 

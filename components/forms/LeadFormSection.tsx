@@ -25,7 +25,18 @@ export const LeadFormSection: React.FC<LeadFormSectionProps> = ({
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify({
+          name: data.name,
+          mobile: data.mobile,
+          email: data.email || '',
+          city: data.city,
+          service_type: data.serviceType,
+          details: data.details,
+          sms_consent: data.smsConsent || false,
+          whatsapp_consent: data.whatsappConsent || false,
+          utm_params: data.utmParams,
+          page_path: typeof window !== 'undefined' ? window.location.pathname : undefined,
+        }),
       });
 
       if (!response.ok) {

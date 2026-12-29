@@ -2,8 +2,20 @@ import { NextRequest, NextResponse } from 'next/server';
 import { emailService } from '../../../../lib/services/email.service';
 import type { Lead, Booking } from '../../../../lib/supabase';
 
-// Test endpoint for email functionality
+function isEmailTestEnabled(): boolean {
+  return process.env.NODE_ENV !== 'production' || process.env.EMAIL_TEST_ENABLED === 'true';
+}
+
+function emailTestDisabledResponse() {
+  return NextResponse.json({ error: 'Not found' }, { status: 404 });
+}
+
+// Test endpoint for email functionality. Disabled in production unless explicitly enabled.
 export async function POST(request: NextRequest) {
+  if (!isEmailTestEnabled()) {
+    return emailTestDisabledResponse();
+  }
+
   try {
     const { testType, email, ...testData } = await request.json();
 
@@ -124,6 +136,10 @@ export async function POST(request: NextRequest) {
 
 // GET endpoint to show available test types and usage
 export async function GET() {
+  if (!isEmailTestEnabled()) {
+    return emailTestDisabledResponse();
+  }
+
   return NextResponse.json({
     message: 'Wild West Construction Email Service Test Endpoint',
     usage: {
