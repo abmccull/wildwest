@@ -57,7 +57,9 @@ export class DatabaseError extends Error {
 // CORS headers
 const corsHeaders = {
   'Access-Control-Allow-Origin':
-    process.env.NODE_ENV === 'production' ? 'https://wildwestconstruction.com' : '*',
+    process.env.NODE_ENV === 'production'
+      ? process.env.NEXT_PUBLIC_SITE_URL || 'https://wildwestslc.com'
+      : '*',
   'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Requested-With',
   'Access-Control-Max-Age': '86400',
@@ -240,8 +242,11 @@ export const leadValidationSchema = z.object({
   email: z.string().email().optional().or(z.literal('')),
   mobile: z.string().min(10).max(15),
   city_id: z.number().optional(),
+  city: z.string().max(100).optional(),
   address: z.string().max(500).optional(),
   service_id: z.number().optional(),
+  service_type: z.string().max(100).optional(),
+  serviceType: z.string().max(100).optional(),
   preferred_date: z.string().optional(),
   preferred_time: z.string().optional(),
   details: z.string().max(1000).optional(),

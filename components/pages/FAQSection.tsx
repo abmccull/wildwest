@@ -265,8 +265,9 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
                   />
                 </svg>
                 <input
-                  type="text"
+                  type="search"
                   placeholder="Search FAQs..."
+                  aria-label="Search FAQs"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
@@ -279,6 +280,7 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
             <div className="sm:w-48">
               <select
                 value={selectedCategory}
+                aria-label="Filter FAQs by category"
                 onChange={(e) => setSelectedCategory(e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
               >
@@ -306,10 +308,10 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
           Our team is here to help! Contact us for personalized answers about your project.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <a href="tel:+1234567890" className="btn-primary">
+          <a href="tel:+18016914065" className="btn-primary">
             Call Us Now
           </a>
-          <a href="/contact" className="btn-secondary">
+          <a href="/booking/" className="btn-secondary">
             Send Message
           </a>
         </div>

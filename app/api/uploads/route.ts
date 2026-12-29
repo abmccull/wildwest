@@ -8,6 +8,29 @@ import {
 } from '@/lib/api-middleware';
 import { storageService, analyticsService } from '@/lib/services';
 
+const ALLOWED_BUCKETS = new Set(['attachments']);
+
+function isSafeStoragePath(path: string): boolean {
+  return (
+    path.length > 0 &&
+    path.length <= 500 &&
+    !path.includes('..') &&
+    !path.startsWith('/') &&
+    !path.includes('\\') &&
+    !path.includes('\0')
+  );
+}
+
+function isAllowedBucket(bucket: string): boolean {
+  return ALLOWED_BUCKETS.has(bucket);
+}
+
+function hasUploadAdminAccess(req: NextRequest): boolean {
+  const adminSecret = process.env.UPLOAD_ADMIN_SECRET;
+  const providedSecret = req.headers.get('x-upload-admin-secret');
+  return Boolean(adminSecret && providedSecret === adminSecret);
+}
+
 export const POST = withApiMiddleware(
   async (req: NextRequest) => {
     try {
@@ -192,6 +215,17 @@ export const GET = withApiMiddleware(
         throw new ValidationError('File path is required');
       }
 
+      if (!isSafeStoragePath(path) || !isAllowedBucket(bucket)) {
+        throw new ValidationError('Invalid file path or bucket');
+      }
+
+      if (!hasUploadAdminAccess(req)) {
+        return NextResponse.json(
+          { success: false, error: 'File access requires authorization' },
+          { status: 403 }
+        );
+      }
+
       // Get file info
       const fileInfo = await storageService.getFileInfo(bucket, path);
 
@@ -240,6 +274,17 @@ export const DELETE = withApiMiddleware(
 
       if (!path) {
         throw new ValidationError('File path is required');
+      }
+
+      if (!isSafeStoragePath(path) || !isAllowedBucket(bucket)) {
+        throw new ValidationError('Invalid file path or bucket');
+      }
+
+      if (!hasUploadAdminAccess(req)) {
+        return NextResponse.json(
+          { success: false, error: 'File deletion requires authorization' },
+          { status: 403 }
+        );
       }
 
       // Delete file from storage

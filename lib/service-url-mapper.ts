@@ -20,29 +20,29 @@ const SERVICE_VARIATIONS: Record<string, string[]> = {
 export function findServiceByUrl(citySlug: string, serviceSlug: string): ParsedServiceData | null {
   const cache = getServiceData();
 
-  // Build the full URL to try
-  const fullUrl = `/${citySlug}/${serviceSlug}/`;
+  const lookup = (slug: string): ParsedServiceData | undefined => {
+    return (
+      cache.servicesBySlug.get(`${citySlug}/${slug}/`) ||
+      cache.servicesBySlug.get(`${citySlug}/${slug}`) ||
+      cache.servicesBySlug.get(`/${citySlug}/${slug}/`) ||
+      cache.servicesBySlug.get(`/${citySlug}/${slug}`)
+    );
+  };
 
-  // Try exact match first
-  let service = cache.servicesBySlug.get(fullUrl);
-  if (service) return service;
-
-  // Try without trailing slash
-  service = cache.servicesBySlug.get(`/${citySlug}/${serviceSlug}`);
+  let service = lookup(serviceSlug);
   if (service) return service;
 
   // Try to find variations of the service name
   for (const [canonical, variations] of Object.entries(SERVICE_VARIATIONS)) {
     if (serviceSlug === canonical || variations.includes(serviceSlug)) {
-      // Try the canonical version
-      service = cache.servicesBySlug.get(`/${citySlug}/${canonical}/`);
+      service = lookup(canonical);
       if (service) return service;
     }
 
     // If the current slug is a canonical name, try its variations
     if (canonical === serviceSlug) {
       for (const variation of variations) {
-        service = cache.servicesBySlug.get(`/${citySlug}/${variation}/`);
+        service = lookup(variation);
         if (service) return service;
       }
     }

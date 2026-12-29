@@ -1,13 +1,18 @@
 import { createClient } from '@supabase/supabase-js';
 
-// Initialize Supabase client for server-side use
 function getSupabaseClient() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key =
+    process.env.SUPABASE_SECRET_KEY ||
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
-      process.env.SUPABASE_SECRET_KEY ||
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (!url || !key) {
+    return null;
+  }
+
+  return createClient(url, key);
 }
 
 export interface PageData {
@@ -34,6 +39,9 @@ export async function getPageBySlug(
   serviceSlug: string
 ): Promise<PageData | null> {
   const supabase = getSupabaseClient();
+  if (!supabase) {
+    return null;
+  }
 
   // Remove -ut suffix from city slug
   const cityName = citySlug
@@ -92,6 +100,9 @@ export async function getPageBySlug(
  */
 export async function getPagesByCity(citySlug: string): Promise<PageData[]> {
   const supabase = getSupabaseClient();
+  if (!supabase) {
+    return [];
+  }
 
   const cityName = citySlug
     .replace('-ut', '')
@@ -128,6 +139,9 @@ export async function getRelatedPages(
   limit: number = 5
 ): Promise<PageData[]> {
   const supabase = getSupabaseClient();
+  if (!supabase) {
+    return [];
+  }
 
   try {
     const { data, error } = await supabase

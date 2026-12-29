@@ -1,4 +1,6 @@
 import { createServerServiceClient } from '../supabase-server';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from '../supabase-server';
 import mimeTypes from 'mime-types';
 
 export interface FileUploadOptions {
@@ -32,7 +34,15 @@ export interface SignedUrlOptions {
 }
 
 class StorageService {
-  private supabase = createServerServiceClient();
+  private client: SupabaseClient<Database> | null = null;
+
+  private get supabase(): SupabaseClient<Database> {
+    if (!this.client) {
+      this.client = createServerServiceClient();
+    }
+    return this.client;
+  }
+
   private defaultBucket = 'attachments';
   private maxFileSize = 10 * 1024 * 1024; // 10MB
   private allowedFileTypes = [
@@ -48,7 +58,8 @@ class StorageService {
   ];
 
   constructor() {
-    this.initializeBuckets();
+    // Bucket setup runs on the first storage call so importing this module
+    // does not require Supabase credentials during `next build`.
   }
 
   private async initializeBuckets(): Promise<void> {
@@ -128,6 +139,7 @@ class StorageService {
 
   async uploadFile(options: FileUploadOptions): Promise<FileUploadResult> {
     try {
+      await this.initializeBuckets();
       const { bucket, path, file, contentType, cacheControl, upsert } = options;
 
       // Validate file

@@ -2,9 +2,6 @@ import type { Metadata } from 'next';
 import { Roboto, Roboto_Slab } from 'next/font/google';
 import Layout from '../components/layout/Layout';
 import { Analytics } from '../components/analytics';
-import dynamic from 'next/dynamic';
-import { getHreflangAlternatives } from '../lib/translations';
-import { useLanguage } from '../components/seo/LanguageSwitcher';
 import './globals.css';
 
 // Temporarily disable WebVitalsReporter to isolate module loading issue

@@ -14,7 +14,7 @@ interface SmsButtonProps {
   leadId?: number;
 }
 
-const DEFAULT_PHONE_NUMBER = '+18011234567'; // Replace with actual Wild West Construction SMS number
+const DEFAULT_PHONE_NUMBER = '+18016914065';
 const DEFAULT_MESSAGE =
   'Hi! I found your construction services online and would like to get a quote. Please text me back with more information.';
 

@@ -42,6 +42,13 @@ export const POST = withApiMiddleware(
       const userAgent = getUserAgent(req);
 
       // Prepare lead data for insertion
+      const serviceLabel = validatedData.service_type || validatedData.serviceType;
+      const detailParts = [
+        validatedData.city ? `City: ${validatedData.city.trim()}` : null,
+        serviceLabel ? `Service: ${serviceLabel.trim()}` : null,
+        validatedData.details?.trim() || null,
+      ].filter(Boolean);
+
       const leadData: LeadInsert = {
         name: validatedData.name.trim(),
         email: validatedData.email?.trim() || null,
@@ -51,7 +58,7 @@ export const POST = withApiMiddleware(
         service_id: validatedData.service_id || null,
         preferred_date: validatedData.preferred_date || null,
         preferred_time: validatedData.preferred_time || null,
-        details: validatedData.details?.trim() || null,
+        details: detailParts.length > 0 ? detailParts.join('\n') : null,
         sms_consent: validatedData.sms_consent || false,
         whatsapp_consent: validatedData.whatsapp_consent || false,
         utm_params: (validatedData.utm_params || null) as any,

@@ -7,6 +7,7 @@ import { WhatsAppButton } from '@/components/whatsapp/WhatsAppButton';
 jest.mock('@/lib/services/analytics.service', () => ({
   analyticsService: {
     trackEvent: jest.fn().mockResolvedValue(true),
+    trackCustomEvent: jest.fn().mockResolvedValue(true),
   },
 }));
 
@@ -192,7 +193,7 @@ describe('WhatsAppButton', () => {
 
       await waitFor(() => {
         expect(mockWindowOpen).toHaveBeenCalledWith(
-          expect.stringContaining('https://wa.me/1234567890?text='),
+          expect.stringContaining('https://wa.me/18016914065?text='),
           '_blank'
         );
       });
@@ -253,7 +254,7 @@ describe('WhatsAppButton', () => {
       fireEvent.click(acceptButton);
 
       await waitFor(() => {
-        expect(analyticsService.trackEvent).toHaveBeenCalledWith('whatsapp_consent_given', {
+        expect(analyticsService.trackCustomEvent).toHaveBeenCalledWith('whatsapp_consent_given', {
           variant: 'inline',
         });
       });
@@ -277,7 +278,7 @@ describe('WhatsAppButton', () => {
       fireEvent.click(declineButton);
 
       await waitFor(() => {
-        expect(analyticsService.trackEvent).toHaveBeenCalledWith('whatsapp_consent_declined', {
+        expect(analyticsService.trackCustomEvent).toHaveBeenCalledWith('whatsapp_consent_declined', {
           variant: 'floating',
         });
       });
@@ -293,7 +294,7 @@ describe('WhatsAppButton', () => {
       fireEvent.click(button);
 
       await waitFor(() => {
-        expect(analyticsService.trackEvent).toHaveBeenCalledWith(
+        expect(analyticsService.trackCustomEvent).toHaveBeenCalledWith(
           'whatsapp_clicked',
           expect.objectContaining({
             variant: 'icon',
@@ -319,7 +320,7 @@ describe('WhatsAppButton', () => {
           },
           body: JSON.stringify({
             utm_params: {},
-            page_path: undefined,
+            page_path: '/',
             consent: true,
           }),
         });
@@ -330,7 +331,7 @@ describe('WhatsAppButton', () => {
   describe('Error Handling', () => {
     it('opens WhatsApp even if analytics tracking fails', async () => {
       const { analyticsService } = require('@/lib/services/analytics.service');
-      analyticsService.trackEvent.mockRejectedValue(new Error('Analytics failed'));
+      analyticsService.trackCustomEvent.mockRejectedValue(new Error('Analytics failed'));
 
       mockLocalStorage['whatsapp_consent'] = 'true';
 
