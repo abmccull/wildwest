@@ -116,8 +116,9 @@ Public lead forms post JSON to `POST /api/leads` with `name`, `mobile`, and opti
 
 The booking page:
 
-1. Creates a lead
-2. Posts `slot_date` and `slot_time` (`HH:MM`) to `POST /api/bookings`
+1. Requires a preferred time slot
+2. Creates a lead, then reuses that lead id if the booking request is retried
+3. Posts `slot_date` and `slot_time` (`HH:MM`) to `POST /api/bookings`
 
 Other routes:
 

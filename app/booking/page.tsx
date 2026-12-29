@@ -43,6 +43,7 @@ export default function BookingPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [createdLeadId, setCreatedLeadId] = useState<number | null>(null);
 
   const [formData, setFormData] = useState<FormData>({
     name: '',
@@ -69,6 +70,10 @@ export default function BookingPage() {
       ...prev,
       [name]: value,
     }));
+
+    if (name !== 'preferredDate' && name !== 'preferredTime') {
+      setCreatedLeadId(null);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -77,28 +82,42 @@ export default function BookingPage() {
     setError(null);
 
     try {
-      const leadResponse = await fetch('/api/leads', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          mobile: formData.phone,
-          address: formData.address,
-          city: formData.city,
-          service_type: formData.service,
-          preferred_date: formData.preferredDate,
-          preferred_time: parseBookingTimeSlot(formData.preferredTime),
-          details: formData.message,
-          page_path: '/booking/',
-        }),
-      });
+      const slotTime = parseBookingTimeSlot(formData.preferredTime);
+      if (!slotTime) {
+        throw new Error('Please select a preferred time');
+      }
 
-      const leadPayload = await leadResponse.json();
-      if (!leadResponse.ok) {
-        throw new Error(leadPayload.error || 'Failed to submit contact details');
+      let leadId = createdLeadId;
+      if (!leadId) {
+        const leadResponse = await fetch('/api/leads', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            name: formData.name,
+            email: formData.email,
+            mobile: formData.phone,
+            address: formData.address,
+            city: formData.city,
+            service_type: formData.service,
+            preferred_date: formData.preferredDate,
+            preferred_time: slotTime,
+            details: formData.message,
+            page_path: '/booking/',
+          }),
+        });
+
+        const leadPayload = await leadResponse.json();
+        if (!leadResponse.ok) {
+          throw new Error(leadPayload.error || 'Failed to submit contact details');
+        }
+
+        leadId = leadPayload.data?.leadId ?? null;
+        if (!leadId) {
+          throw new Error('Failed to submit contact details');
+        }
+        setCreatedLeadId(leadId);
       }
 
       const response = await fetch('/api/bookings', {
@@ -107,9 +126,9 @@ export default function BookingPage() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          lead_id: leadPayload.data?.leadId,
+          lead_id: leadId,
           slot_date: formData.preferredDate,
-          slot_time: parseBookingTimeSlot(formData.preferredTime),
+          slot_time: slotTime,
           status: 'pending',
         }),
       });
@@ -414,7 +433,7 @@ export default function BookingPage() {
                         htmlFor="preferredTime"
                         className="block text-sm font-medium text-gray-700 mb-1"
                       >
-                        Preferred Time
+                        Preferred Time *
                       </label>
                       <div className="relative">
                         <svg
@@ -433,11 +452,12 @@ export default function BookingPage() {
                         <select
                           id="preferredTime"
                           name="preferredTime"
+                          required
                           value={formData.preferredTime}
                           onChange={handleInputChange}
                           className="pl-10 w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
                         >
-                          <option value="">Any time</option>
+                          <option value="">Select a time</option>
                           {timeSlots.map((slot) => (
                             <option key={slot} value={slot}>
                               {slot}

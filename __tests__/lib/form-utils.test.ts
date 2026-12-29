@@ -91,8 +91,9 @@ describe('form-utils', () => {
       expect(parseBookingTimeSlot('2:00 PM - 4:00 PM')).toBe('14:00');
     });
 
-    it('defaults empty values to opening time', () => {
-      expect(parseBookingTimeSlot('')).toBe('08:00');
+    it('returns null when no time is selected', () => {
+      expect(parseBookingTimeSlot('')).toBeNull();
+      expect(parseBookingTimeSlot(undefined)).toBeNull();
     });
   });
 

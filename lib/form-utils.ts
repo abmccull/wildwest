@@ -176,14 +176,14 @@ export const generateTimeSlots = (): string[] => {
 };
 
 // Convert a booking UI slot such as "8:00 AM - 10:00 AM" into HH:MM.
-export const parseBookingTimeSlot = (slot: string | undefined | null): string => {
+export const parseBookingTimeSlot = (slot: string | undefined | null): string | null => {
   if (!slot) {
-    return '08:00';
+    return null;
   }
 
   const match = slot.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
   if (!match) {
-    return '08:00';
+    return null;
   }
 
   let hour = parseInt(match[1], 10);
