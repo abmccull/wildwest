@@ -11,11 +11,16 @@ import * as dotenv from 'dotenv';
 // Load environment variables
 dotenv.config({ path: '.env.local' });
 
-// Initialize Supabase client
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+function getSitemapClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!url || !key) {
+    return null;
+  }
+
+  return createClient(url, key);
+}
 
 interface SitemapEntry {
   url: string;
@@ -206,6 +211,11 @@ class SitemapGenerator {
     const entries: SitemapEntry[] = [];
     
     try {
+      const supabase = getSitemapClient();
+      if (!supabase) {
+        throw new Error('Supabase environment variables are not configured');
+      }
+
       const { data: pages, error } = await supabase
         .from('pages')
         .select('slug, city, service, keyword, updated_at')

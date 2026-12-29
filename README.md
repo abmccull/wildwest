@@ -99,7 +99,7 @@ Useful routes:
 | `npm test` | Jest |
 | `npm run generate-all-sitemaps` | Write `public/sitemap.xml` and the image sitemap |
 
-`npm run build` runs `postbuild`, which regenerates sitemaps. If the database fetch fails, sitemap generation falls back to the CSV matrix.
+`npm run build` runs `postbuild`, which regenerates sitemaps. If the database fetch fails or Supabase is not configured, sitemap generation falls back to the CSV matrix. City and service pages also fall back to CSV when the database is unavailable.
 
 ## How pages are built
 
@@ -142,6 +142,7 @@ Current coverage focuses on:
 - CSV city, service, and SEO lookups
 - Service URL and slug mapping
 - Legacy URL redirects
+- Page-data fallbacks when Supabase is not configured
 - FAQ, WhatsApp, and SMS UI behavior
 
 Jest config lives in `jest.config.js`. The default `npm test` script does not enforce the coverage thresholds in that file.
